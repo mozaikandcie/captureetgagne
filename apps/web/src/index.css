@@ -370,7 +370,7 @@ section > img, section > video { width: 100%; max-height: 70vh; object-fit: cont
 
 /* ---------- Affiche et exemples ---------- */
 .evt .pwrap { position: relative; flex: 0 0 clamp(104px, 30%, 190px); align-self: flex-start; padding: 12px 12px 12px 0; background: transparent; border: 0; cursor: zoom-in; }
-.evt .poster { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.evt .poster { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
 .evt .pwrap .zoom { position: absolute; right: 18px; bottom: 20px; padding: 3px 8px; font-size: 0.7rem; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.6); border-radius: 99px; }
 .lb { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(10, 8, 20, 0.86); }
 .lb-in { display: grid; gap: 10px; justify-items: center; max-width: min(720px, 100%); color: #fff; }
