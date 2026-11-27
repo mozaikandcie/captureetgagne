@@ -63,6 +63,7 @@ Adresse du QR code : `https://captureetgagne.vercel.app/e/22222222-2222-2222-222
 > 1. Ouvre le lien reçu (ou scanne le QR code) sur ton téléphone.
 > 2. Inscris-toi avec ton numéro de mobile : tu reçois un code par SMS.
 > 3. Envoie au moins **3 contenus** (1 vidéo courte, 2 photos) dans 3 défis différents.
+> Pour les vidéos, règle l'appareil photo en **1080p** (pas en 4K) : au-delà de 50 Mo, la vidéo est refusée.
 > 4. Reviens plus tard, regarde tes notifications et ton classement.
 > 5. Dis-nous ce qui t'a gêné ou surpris, même un détail.
 >

@@ -188,7 +188,7 @@ score /100   = 30 × participation + 70 × jury / 10   (arrondi à 2 décimales)
 ## 6. Points techniques à ne pas rater
 
 - **Photos** : redimensionner sur le téléphone à 2048 px max, JPEG qualité 0,85, avant l'envoi.
-- **Vidéos** : refuser au-delà de 30 s (lire la durée via `<video>` avant l'envoi), 200 Mo max.
+- **Vidéos** : refuser au-delà de 30 s (lire la durée via `<video>` avant l'envoi), **50 Mo max** : le projet reste en plan gratuit de Supabase (décision du 2026-11-27), ce qui exclut la 4K au-delà de 10 s environ ; les participants sont invités à filmer en 1080p.
 - **Réseau faible** : file d'attente locale (IndexedDB) + TUS ; reprise automatique au retour du réseau ; jamais d'échec silencieux.
 - **Temps réel** : un canal par événement (`entries` validées, notifications du participant connecté).
 - **Langue** (décision du 2026-11-27) : l'app est **en français uniquement**, au **tutoiement** (interface, SMS, règlement et conseils des défis). Les traductions créoles et le sélecteur de langue ont été retirés ; les textes des défis restent stockés en `{"fr": "..."}`.
