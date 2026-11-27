@@ -37,15 +37,15 @@ export default function JurorsManager({ eventId, toast }: { eventId: string; toa
   const full = validated && enrolled + invites.length >= (ev.jurors_expected ?? 0)
 
   async function validate() {
-    const { error } = await supabase.from('events').update({ jurors_expected: expected, jurors_validated: true }).eq('id', eventId)
-    if (error) return toast(t('modFailed'), true)
+    const { data, error } = await supabase.from('events').update({ jurors_expected: expected, jurors_validated: true }).eq('id', eventId).select('id')
+    if (error || !data?.length) return toast(t('modFailed'), true)
     setCount(null)
     toast(t('jurorsValidatedToast', { n: expected }))
     await refresh()
   }
   async function unlock() {
-    const { error } = await supabase.from('events').update({ jurors_validated: false }).eq('id', eventId)
-    if (error) return toast(t('modFailed'), true)
+    const { data, error } = await supabase.from('events').update({ jurors_validated: false }).eq('id', eventId).select('id')
+    if (error || !data?.length) return toast(t('modFailed'), true)
     await refresh()
   }
   async function invite() {
