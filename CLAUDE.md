@@ -3,7 +3,7 @@
 Web app de concours photo et vidéo de l'association **Ambyans Twopikal** (Lormont).
 Les participants relèvent des défis pendant un événement, un jury de l'association modère et note, l'app calcule le classement et projette les résultats.
 
-**Périmètre (mis à jour le 2026-10-10).** La V1 est codée. À la demande du développeur, une partie de la V2 est maintenant codée aussi : Prix du public et votes, badges, historique des événements, défis multilingues (saisie des traductions par l'organisation). **PWA installable** : faite (manifeste, service worker, bouton « Installer », bandeau hors connexion). **SMS Brevo en service** (connexion par SMS, mobiles 06/07 de France métropolitaine pour l'instant) ; **SMS aux gagnants** faits (aperçu puis envoi, onglet Outils de l'espace organisation) ; solde de crédits SMS visible dans le même onglet ; purge RGPD déployée et planifiée chaque nuit à 3 h. Le plan B si les SMS tombent en panne est dans `PLAN-B.md`. La section « V2 » en fin de fichier indique l'état.
+**Périmètre (mis à jour le 2026-10-10).** La V1 est codée. À la demande du développeur, une partie de la V2 est maintenant codée aussi : Prix du public et votes, badges, historique des événements, défis multilingues (retirés le 2026-11-27 : app en français seul). **PWA installable** : faite (manifeste, service worker, bouton « Installer », bandeau hors connexion). **SMS Brevo en service** (connexion par SMS, mobiles 06/07 de France métropolitaine pour l'instant) ; **SMS aux gagnants** faits (aperçu puis envoi, onglet Outils de l'espace organisation) ; solde de crédits SMS visible dans le même onglet ; purge RGPD déployée et planifiée chaque nuit à 3 h. Le plan B si les SMS tombent en panne est dans `PLAN-B.md`. La section « V2 » en fin de fichier indique l'état.
 
 Ce fichier sert de point de départ au dépôt de code. Il peut être placé à la racine du projet sous le nom `CLAUDE.md` (ou `README.md`) pour qu'un développeur, ou un assistant de code, ait tout le contexte.
 
@@ -46,7 +46,7 @@ capture-et-gagne/
 │  │  │  ├─ notifications/       défi réussi, refus, commentaire, rang
 │  │  │  ├─ mur/
 │  │  │  └─ remise-prix/
-│  │  ├─ i18n/                fr.json, gp.json, mq.json, gf.json, re.json, ht.json
+│  │  ├─ i18n/                fr.json (français seul, tutoiement)
 │  │  ├─ lib/supabase.ts
 │  │  ├─ lib/score.ts         calcul du score (miroir de la vue SQL, testé)
 │  │  └─ styles/tokens.css    couleurs et tailles du prototype
@@ -154,7 +154,8 @@ create table notifications (
 ```
 
 Notes :
-- Les notifications stockent une **clé de traduction + des variables**, pour s'afficher dans la langue du participant.
+- Les notifications stockent une **clé de texte + des variables** (pas de texte figé).
+- **20 participants maximum par événement** (`events.max_participants`, 20 par défaut ; trigger `participants_before_insert`, fonction publique `places_left`). Un inscrit peut toujours se reconnecter quand le concours est complet.
 - Contraintes à coder en triggers : 2 envois maximum par défi et par participant (hors refusés), envois refusés après `events.ends_at`, 3 coups de cœur maximum par type de média.
 
 ## 4. Règles d'accès (RLS) à respecter
@@ -190,7 +191,7 @@ score /100   = 30 × participation + 70 × jury / 10   (arrondi à 2 décimales)
 - **Vidéos** : refuser au-delà de 30 s (lire la durée via `<video>` avant l'envoi), 200 Mo max.
 - **Réseau faible** : file d'attente locale (IndexedDB) + TUS ; reprise automatique au retour du réseau ; jamais d'échec silencieux.
 - **Temps réel** : un canal par événement (`entries` validées, notifications du participant connecté).
-- **Langues** : textes de l'interface dans `i18n/*.json` (repris du prototype, après relecture par des locuteurs natifs) ; ajouter une langue = ajouter un fichier. Le titre de l'animation d'ouverture reste « Capture et Gagne » en français.
+- **Langue** (décision du 2026-11-27) : l'app est **en français uniquement**, au **tutoiement** (interface, SMS, règlement et conseils des défis). Les traductions créoles et le sélecteur de langue ont été retirés ; les textes des défis restent stockés en `{"fr": "..."}`.
 - **Accessibilité** : WCAG 2.1 AA, zones tactiles 44 px, bouton « A+ », thème sombre.
 - **Charte** : rouge `#e33e3d` et jaune `#f8c96a` du logo ; rouge texte `#c9302f` sur fond clair pour le contraste.
 - **RGPD** : consentements horodatés ; retrait d'un contenu = suppression du fichier ; purge automatique (proposition : coordonnées 3 mois après l'événement, médias 2 ans) ; page « Données personnelles ».
@@ -203,13 +204,13 @@ score /100   = 30 × participation + 70 × jury / 10   (arrondi à 2 décimales)
 - [ ] **S4 · Modération** (2 nov) : accès jury, file « à la chaîne », grille filtrable, notification « défi réussi »
 - [ ] **S5 · Notation et classement** (9 nov) : notes + commentaires, vue `standings`, notes manquantes, notifications de rang
 - [ ] **S6 · Écrans** (16 nov) : mur photo en direct, remise des prix, QR code, export ZIP · **test réel (20 à 30 personnes)**
-- [ ] **S7 · Corrections** (23 nov, aucune nouvelle fonction après le 30 nov) : retours du test, créoles relus intégrés
+- [ ] **S7 · Corrections** (23 nov, aucune nouvelle fonction après le 30 nov) : retours du test ; créoles retirés, tutoiement, 20 participants max
 - [ ] **S8 · Charge et mise en production** (30 nov) : test 200 utilisateurs simulés, sauvegardes, go / no-go
 
 ## 8. Définition de « terminé » pour chaque fonction
 
 - Fonctionne sur un iPhone et un Android réels, en 4G dégradée.
-- Textes dans les 6 langues, aucune chaîne en dur dans le code.
+- Textes en français dans `i18n/fr.json`, au tutoiement, aucune chaîne en dur dans le code.
 - Règles RLS testées (un participant ne lit jamais les envois non validés d'un autre).
 - Tests Vitest pour la logique, au moins un parcours Playwright par écran principal. Les règles d'accès (RLS) sont vérifiées avec des comptes de rôles différents (`npm run test:rls`) et les parcours critiques en bout en bout (`npm run test:e2e`) : voir `apps/web/README.md`.
 - Aucune erreur dans la console, contrastes vérifiés.
@@ -230,10 +231,9 @@ BREVO_SMS_SENDER=AMBYANS
 - Événement pour le test réel (semaine du 16 au 22 novembre).
 - Règle pour les mineurs visibles sur les photos.
 - Durées de conservation définitives.
-- Relecteurs des 5 créoles.
 
 ## 11. V2 : état
 
-- **Fait** : Prix du public (table `votes`, 3 votes par participant, jamais pour soi, trigger ; `events.public_vote` ; RLS ; fonctions `vote_counts` et `public_prize`, départage : le plus de votes puis le contenu validé en premier, à confirmer par le bureau) ; badges (7, table `participant_badges`, notification `badge`, calculés par `refresh_badges`) ; historique (`archive_event`, `create_next_event`, `event_summary`) ; défis multilingues (titre et consigne par langue dans « Gérer les défis ») ; affiche de l'événement et photos d'exemple (bucket public `posters`).
+- **Fait** : Prix du public (table `votes`, 3 votes par participant, jamais pour soi, trigger ; `events.public_vote` ; RLS ; fonctions `vote_counts` et `public_prize`, départage : le plus de votes puis le contenu validé en premier, à confirmer par le bureau) ; badges (7, table `participant_badges`, notification `badge`, calculés par `refresh_badges`) ; historique (`archive_event`, `create_next_event`, `event_summary`) ; défis multilingues retirés le 2026-11-27 (français seul) ; affiche de l'événement et photos d'exemple (bucket public `posters`).
 - **PWA** : `vite-plugin-pwa` (mise à jour automatique), icônes générées depuis le logo, plein écran. Hors ligne partiel : seule la coquille de l'app est gardée ; **aucune requête Supabase n'est mise en cache** ; la file d'envois (IndexedDB + TUS) continue de fonctionner.
 - **SMS aux gagnants** : fait (`notify-winners` : aperçu, un seul SMS par personne, table `winner_sms`). Solde Brevo : `sms-status`. Plan B : `PLAN-B.md`.

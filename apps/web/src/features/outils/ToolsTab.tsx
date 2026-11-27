@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useI18n } from '../../i18n'
+import { localized } from '../../lib/me'
 import { eventLink, isLocalAddress } from '../../lib/publicUrl'
 import { buildQrPoster } from './poster'
 import { useQr } from './useQr'
@@ -20,7 +21,7 @@ const download = (blob: Blob, filename: string) => {
 
 /** Mur, remise des prix, QR code, export, historique des événements (organisateur pour l'export et l'archivage). */
 export default function ToolsTab({ eventId, isOrganizer, toast }: { eventId: string; isOrganizer: boolean; toast: (text: string, error?: boolean) => void }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const qc = useQueryClient()
   const navigate = useNavigate()
   // Lien du QR code : l'adresse publique de l'application (jamais « localhost »), modifiable et mémorisé pour cet événement.
@@ -37,7 +38,7 @@ export default function ToolsTab({ eventId, isOrganizer, toast }: { eventId: str
     refetchInterval: 20000,
     queryFn: async () => {
       const [ev, participants, entries, challenges] = await Promise.all([
-        supabase.from('events').select('name, date_label, place').eq('id', eventId).single(),
+        supabase.from('events').select('name, date_label, place, max_participants').eq('id', eventId).single(),
         supabase.from('participants').select('id', { count: 'exact', head: true }).eq('event_id', eventId),
         supabase.from('entries').select('participant_id, challenge_id, kind, status').eq('event_id', eventId),
         supabase.from('challenges').select('id, title').eq('event_id', eventId),
@@ -51,7 +52,7 @@ export default function ToolsTab({ eventId, isOrganizer, toast }: { eventId: str
       return {
         event: ev.data!, participants: participants.count ?? 0, senders: new Set(list.map((e) => e.participant_id)).size, entries: list.length,
         photos: ok.filter((e) => e.kind === 'photo').length, videos: ok.filter((e) => e.kind === 'video').length,
-        topName: top ? (challenges.data!.find((c) => c.id === top[0])?.title as Record<string, string> | undefined)?.[lang] ?? (challenges.data!.find((c) => c.id === top[0])?.title as Record<string, string>)?.fr ?? '–' : '–',
+        topName: top ? localized(challenges.data!.find((c) => c.id === top[0])?.title as Record<string, string> | undefined) || '–' : '–',
         topCount: top?.[1] ?? 0,
       }
     },
@@ -176,7 +177,7 @@ export default function ToolsTab({ eventId, isOrganizer, toast }: { eventId: str
         <p className="help">{t('exportNote')}</p>
         {d && (
           <div className="stats">
-            {[[d.participants, t('statParticipants')], [d.senders, t('statSenders')], [d.entries, t('statEntries')], [d.photos, t('statPhotos')], [d.videos, t('statVideos')], [d.topCount, t('statTop', { name: d.topName })]]
+            {[[`${d.participants}/${d.event.max_participants}`, t('statParticipants')], [d.senders, t('statSenders')], [d.entries, t('statEntries')], [d.photos, t('statPhotos')], [d.videos, t('statVideos')], [d.topCount, t('statTop', { name: d.topName })]]
               .map(([n, l], i) => <div key={i}><b>{n}</b><span>{l}</span></div>)}
           </div>
         )}

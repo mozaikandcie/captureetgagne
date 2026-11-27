@@ -22,7 +22,7 @@ export function useMe(eventId: string | undefined) {
   return { session, me: q.data, loading: session === undefined || (!!session && q.isLoading) }
 }
 
-/** Lit un texte `{"fr": "...", "gp": "..."}` avec repli sur le français. */
-export function localized(value: Record<string, string> | null | undefined, lang: string): string {
-  return value?.[lang] ?? value?.fr ?? ''
+/** Lit le texte français d'un champ `{"fr": "..."}`. */
+export function localized(value: Record<string, string> | null | undefined): string {
+  return value?.fr ?? ''
 }

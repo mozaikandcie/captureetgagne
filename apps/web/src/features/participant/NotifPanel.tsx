@@ -22,7 +22,7 @@ const ICON: Record<string, string> = { defi: '✅', refus: '📷', com: '💬', 
 
 /** Liste des notifications du participant, dans sa langue (titre + texte, comme le prototype). */
 export default function NotifPanel({ eventId, participantId }: { eventId: string; participantId: string }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const qc = useQueryClient()
   const challenges = useChallenges(eventId)
 
@@ -56,7 +56,7 @@ export default function NotifPanel({ eventId, participantId }: { eventId: string
     await qc.invalidateQueries({ queryKey: ['unread', participantId] })
   }
 
-  const challenge = (id?: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined, lang)
+  const challenge = (id?: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined)
 
   function lines(p: Payload): { title: string; body: string } {
     const c = challenge(p.challengeId)
@@ -92,7 +92,7 @@ export default function NotifPanel({ eventId, participantId }: { eventId: string
               <div>
                 {!n.read_at && <span className="sr">{t('unread')} </span>}
                 <b>{title}</b><span>{body}</span>
-                <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleTimeString(lang === 'fr' ? 'fr-FR' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })}</time>
+                <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</time>
               </div>
             </li>
           )

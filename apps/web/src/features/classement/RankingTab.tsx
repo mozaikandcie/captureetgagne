@@ -12,7 +12,7 @@ const fmt1 = (n: number) => n.toFixed(1).replace('.', ',')
 
 /** Classement général, état provisoire/définitif, prix par défi, Prix du public, prix « Assidu ». */
 export default function RankingTab({ eventId, isOrganizer, userId, publicVote }: { eventId: string; isOrganizer: boolean; userId: string; publicVote: boolean }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
 
   const data = useQuery({
@@ -130,7 +130,7 @@ export default function RankingTab({ eventId, isOrganizer, userId, publicVote }:
             return (
               <div key={c.id} className="prize">
                 {p ? thumb(p.kind, p.url) : <div className="vid off">?</div>}
-                <div><small>{localized(c.title, lang)}</small><b>{p ? p.participantName : t('noWinner')}</b>{p && <small>{fmt1(p.note)}/10</small>}</div>
+                <div><small>{localized(c.title)}</small><b>{p ? p.participantName : t('noWinner')}</b>{p && <small>{fmt1(p.note)}/10</small>}</div>
               </div>
             )
           })}

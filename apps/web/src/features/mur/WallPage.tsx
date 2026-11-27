@@ -18,7 +18,7 @@ export default function WallPage() {
 }
 
 function Wall({ eventId, home }: { eventId: string; home: string }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const { challenges, entries, loading } = useModerationData(eventId)
   const [index, setIndex] = useState(0)
   const qr = useQr((() => { try { return localStorage.getItem(`cg-qr-link-${eventId}`) } catch { return null } })() || eventLink(eventId), 300)
@@ -46,7 +46,7 @@ function Wall({ eventId, home }: { eventId: string; home: string }) {
   }, [])
 
   const current = ok.length ? ok[index % ok.length] : undefined
-  const challenge = current ? localized(challenges.find((c) => c.id === current.challengeId)?.title, lang) : ''
+  const challenge = current ? localized(challenges.find((c) => c.id === current.challengeId)?.title) : ''
 
   return (
     <div className="wall" role="region" aria-label={t('launchWall')}>

@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n'
 
 /** Règlement repliable (texte de `events.rules`, en français non traduit en V1). */
 export default function RulesBox({ eventId }: { eventId: string }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const rules = useQuery({
     queryKey: ['rules', eventId],
     queryFn: async () => {
@@ -16,7 +16,6 @@ export default function RulesBox({ eventId }: { eventId: string }) {
   return (
     <details className="box rules">
       <summary><h2>{t('rules')}</h2></summary>
-      {lang !== 'fr' && t('rulesFrOnly') && <p className="help">{t('rulesFrOnly')}</p>}
       <div className="rtext" lang="fr">{rules.data ?? t('rulesEmpty')}</div>
     </details>
   )

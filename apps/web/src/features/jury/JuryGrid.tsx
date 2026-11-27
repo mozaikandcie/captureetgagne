@@ -17,13 +17,13 @@ const STATUS: Record<Status, [string, string]> = { pending: ['stPending', 'wait'
 export default function JuryGrid({ jury, userId, isJuror, onChain, toast }: {
   jury: Jury; userId: string; isJuror: boolean; onChain: (mode: 'mod' | 'score') => void; toast: (text: string, error?: boolean) => void
 }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const [challengeId, setChallengeId] = useState('all')
   const [status, setStatus] = useState<StatusFilter>('all')
 
   const pending = jury.entries.filter((e) => e.status === 'pending').length
   const toScore = jury.entries.filter((e) => e.status === 'ok' && !jury.myScores.has(e.id)).length
-  const title = (id: string) => localized(jury.challenges.find((c) => c.id === id)?.title, lang)
+  const title = (id: string) => localized(jury.challenges.find((c) => c.id === id)?.title)
 
   const base = applyFilters(jury.entries, { ...noFilters, challengeId, status: status === 'tonote' ? 'ok' : status })
   const shown = (status === 'tonote' ? base.filter((e) => !jury.myScores.has(e.id)) : base)
@@ -44,7 +44,7 @@ export default function JuryGrid({ jury, userId, isJuror, onChain, toast }: {
           <label className="f"><span>{t('filterChallenge')}</span>
             <select value={challengeId} onChange={(e) => setChallengeId(e.target.value)}>
               <option value="all">{t('filterChallengeAll')}</option>
-              {jury.challenges.map((c) => <option key={c.id} value={c.id}>{localized(c.title, lang)}</option>)}
+              {jury.challenges.map((c) => <option key={c.id} value={c.id}>{localized(c.title)}</option>)}
             </select></label>
           <label className="f"><span>{t('filterStatus')}</span>
             <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>

@@ -86,7 +86,7 @@ function Ceremony({ eventId }: { eventId: string }) {
 }
 
 function Show({ eventId, data }: { eventId: string; data: NonNullable<ReturnType<typeof useCeremonyData>['data']> }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const steps = buildSteps(
     data.challenges.map((c) => c.id), data.participants.map((p) => p.id), data.entries, data.jurorCount)
   const [i, setI] = useState(0)
@@ -111,7 +111,7 @@ function Show({ eventId, data }: { eventId: string; data: NonNullable<ReturnType
   }, [revealed, winner])
 
   const name = (id: string) => data.participants.find((p) => p.id === id)?.name ?? ''
-  const title = (id: string) => localized(data.challenges.find((c) => c.id === id)?.title, lang)
+  const title = (id: string) => localized(data.challenges.find((c) => c.id === id)?.title)
   const last = i === steps.length - 1
 
   return (

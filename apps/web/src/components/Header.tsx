@@ -1,10 +1,9 @@
 import { useI18n } from '../i18n'
-import LangPicker from './LangPicker'
 import { usePrefs } from '../features/accessibilite/usePrefs'
 
 const THEME_LABEL = { auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' } as const
 
-/** En-tête : logo, titre, langue, taille du texte (« A+ ») et thème. */
+/** En-tête : logo, titre, taille du texte (« A+ ») et thème. */
 export default function Header({ subtitle = true }: { subtitle?: boolean }) {
   const { t } = useI18n()
   const { scale, theme, cycleScale, cycleTheme } = usePrefs()
@@ -20,7 +19,6 @@ export default function Header({ subtitle = true }: { subtitle?: boolean }) {
         </div>
       </div>
       <div className="hd-tools">
-        <LangPicker />
         <button type="button" className="chipbtn" onClick={cycleScale}
           aria-label={t('textSize', { n: Math.round(scale * 100) })}>{t('textSizeBtn')}</button>
         <button type="button" className="chipbtn" onClick={cycleTheme}

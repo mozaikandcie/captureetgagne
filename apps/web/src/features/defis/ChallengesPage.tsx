@@ -16,7 +16,7 @@ type Json = Record<string, string> | null
 export default function ChallengesPage() {
   const ctx = useOutletContext<ParticipantCtx>()
   const { event, me } = ctx
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const qc = useQueryClient()
   const queue = useQueue()
   const challenges = useChallenges(event.id)
@@ -51,14 +51,14 @@ export default function ChallengesPage() {
             const sent = mineHere.filter((e) => e.status !== 'rejected').length
             const waiting = queue.filter((q) => q.challengeId === c.id)
             const full = sent + waiting.length >= 2
-            const tip = localized(c.tip as Json, lang)
-            const culture = localized(c.culture as Json, lang)
+            const tip = localized(c.tip as Json)
+            const culture = localized(c.culture as Json)
             return (
               <div key={c.id} className={sent > 0 ? 'defi done' : 'defi'}>
                 <div className="ico" aria-hidden="true">{sent > 0 ? '✓' : i + 1}</div>
                 <div className="body">
-                  <h3>{localized(c.title as Json, lang)}</h3>
-                  <p>{localized(c.hint as Json, lang)} · {typeLabel[c.kind as keyof typeof typeLabel]}</p>
+                  <h3>{localized(c.title as Json)}</h3>
+                  <p>{localized(c.hint as Json)} · {typeLabel[c.kind as keyof typeof typeLabel]}</p>
                   <p className="help">{t('sentCount', { n: sent })}</p>
                   {(tip || culture || c.example_path) && (
                     <details className="tip">

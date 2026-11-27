@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n'
-import LangPicker from '../../components/LangPicker'
 import { useDialog } from '../../components/useDialog'
 
 const STEPS = [
@@ -19,7 +18,7 @@ export function hasSeenOnboarding(): boolean {
   }
 }
 
-/** Trois écrans de bienvenue (prototype : ob1 à ob3), avec choix de la langue. Ferme avec « Passer », Échap ou le dernier bouton. */
+/** Trois écrans de bienvenue (prototype : ob1 à ob3). Ferme avec « Passer », Échap ou le dernier bouton. */
 export default function Onboarding({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
   const [i, setI] = useState(0)
@@ -50,7 +49,6 @@ export default function Onboarding({ onClose }: { onClose: () => void }) {
     <div className="ob" onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="ob-card" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="obTitle" tabIndex={-1}>
         <div className="ob-art">
-          <LangPicker className="ob-lang" floating />
           <span className="ring" aria-hidden="true" />
           <span className="emo" key={i} aria-hidden="true">{step.emoji}</span>
         </div>

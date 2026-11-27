@@ -16,7 +16,7 @@ type Mode = 'mod' | 'score'
 export default function ChainOverlay({ jury, userId, mode: initial, onClose, toast }: {
   jury: Jury; userId: string; mode: Mode; onClose: () => void; toast: (text: string, error?: boolean) => void
 }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const [mode, setMode] = useState<Mode>(initial)
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
   const [reason, setReason] = useState('')
@@ -29,7 +29,7 @@ export default function ChainOverlay({ jury, userId, mode: initial, onClose, toa
   const remaining = all.filter((e) => !skipped.has(e.id))
   const list = remaining.length ? remaining : all
   const current = list[0]
-  const title = (id: string) => localized(jury.challenges.find((c) => c.id === id)?.title, lang)
+  const title = (id: string) => localized(jury.challenges.find((c) => c.id === id)?.title)
   const toScoreCount = toScore(jury.entries, new Set(jury.myScores.keys())).length
 
   // Un nouveau contenu repart d'une note vierge (ou de la note déjà donnée).

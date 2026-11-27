@@ -5,7 +5,7 @@ import { progress, useChallenges, useMyEntries, type ParticipantCtx } from './da
 
 /** Carte « Prochain défi » (ou « Bravo ! » quand tout est relevé, ou « Concours terminé »). */
 export default function NextBox({ ctx }: { ctx: ParticipantCtx }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const challenges = useChallenges(ctx.event.id)
   const entries = useMyEntries(ctx.me.id)
   const list = challenges.data ?? []
@@ -28,8 +28,8 @@ export default function NextBox({ ctx }: { ctx: ParticipantCtx }) {
       <section className="box nextbox">
         <div>
           <span className="lab">{t('nextDefi', { i: index + 1, n: list.length })}</span>
-          <h2>{localized(next.title as Record<string, string>, lang)}</h2>
-          <p>{localized(next.hint as Record<string, string>, lang)}</p>
+          <h2>{localized(next.title as Record<string, string>)}</h2>
+          <p>{localized(next.hint as Record<string, string>)}</p>
         </div>
         <Link className="btn" to={`${base}/defis`}>{t('doIt')}</Link>
       </section>

@@ -4,10 +4,10 @@ import { useChallenges, useGallery } from './data'
 
 /** « Les coups de cœur du jury » : photos et vidéos mises en avant, avec la pastille ★ Jury. */
 export default function Favs({ eventId, withAll = false }: { eventId: string; withAll?: boolean }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const gallery = useGallery(eventId)
   const challenges = useChallenges(eventId)
-  const title = (id: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined, lang)
+  const title = (id: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined)
   const items = gallery.data ?? []
   const favs = items.filter((e) => e.favorite)
   const others = items.filter((e) => !e.favorite)

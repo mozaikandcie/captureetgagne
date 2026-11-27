@@ -9,7 +9,7 @@ const MAX = 3
 
 /** Prix du public : 3 votes, jamais pour soi (le serveur le garantit aussi). */
 export default function VoteBox({ ctx }: { ctx: ParticipantCtx }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const qc = useQueryClient()
   const { event, me } = ctx
   const gallery = useGallery(event.id)
@@ -22,7 +22,7 @@ export default function VoteBox({ ctx }: { ctx: ParticipantCtx }) {
   const mineIds = new Set((mine.data ?? []).map((e) => e.id))
   const voted = myVotes.data ?? new Set<string>()
   const left = MAX - voted.size
-  const title = (id: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined, lang)
+  const title = (id: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined)
   const list = (gallery.data ?? []).filter((e) => !mineIds.has(e.id))
 
   async function toggle(entryId: string) {

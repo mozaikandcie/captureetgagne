@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     body: JSON.stringify({
       sender,
       recipient,
-      content: `Capture et Gagne : votre code est ${payload.sms.otp}`,
+      content: `Capture et Gagne : ton code est ${payload.sms.otp}`,
       type: 'transactional',
     }),
   })

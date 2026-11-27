@@ -9,7 +9,7 @@ const STATUS = { pending: ['stPending', 'wait'], ok: ['stOk', 'ok'], rejected: [
 
 /** « Mes contenus » : envois, statut, note et commentaires du jury, retrait (fichier puis ligne). */
 export default function MineBox({ ctx }: { ctx: ParticipantCtx }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const qc = useQueryClient()
   const entries = useMyEntries(ctx.me.id)
   const challenges = useChallenges(ctx.event.id)
@@ -17,7 +17,7 @@ export default function MineBox({ ctx }: { ctx: ParticipantCtx }) {
   const [ask, setAsk] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const title = (id: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined, lang)
+  const title = (id: string) => localized(challenges.data?.find((c) => c.id === id)?.title as Record<string, string> | undefined)
 
   async function remove(id: string) {
     setError(null)

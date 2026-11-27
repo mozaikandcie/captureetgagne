@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
-import { LANGS, useI18n } from '../../i18n'
+import { useI18n } from '../../i18n'
 import { localized } from '../../lib/me'
 import { posterUrl, removePoster, uploadPoster } from './posters'
 
@@ -9,19 +9,18 @@ type Json = Record<string, string> | null
 interface Challenge {
   id: string; position: number; title: Json; hint: Json; tip: Json; culture: Json; example_path: string | null; kind: 'photo' | 'video' | 'both'
 }
-interface Draft { title: Record<string, string>; hint: Record<string, string>; tip: string; culture: string; kind: Challenge['kind'] }
+interface Draft { title: string; hint: string; tip: string; culture: string; kind: Challenge['kind'] }
 
-const TRANSLATED = LANGS.filter(([code]) => code !== 'fr')
-const empty: Draft = { title: {}, hint: {}, tip: '', culture: '', kind: 'photo' }
+const empty: Draft = { title: '', hint: '', tip: '', culture: '', kind: 'photo' }
 const fromChallenge = (c: Challenge): Draft => ({
-  title: { ...(c.title ?? {}) }, hint: { ...(c.hint ?? {}) }, tip: c.tip?.fr ?? '', culture: c.culture?.fr ?? '', kind: c.kind,
+  title: c.title?.fr ?? '', hint: c.hint?.fr ?? '', tip: c.tip?.fr ?? '', culture: c.culture?.fr ?? '', kind: c.kind,
 })
-/** Garde les traductions renseignées ; le français est obligatoire pour le titre. */
-const clean = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]))
+/** Champ texte facultatif stocké en `{"fr": "..."}`, ou `null` s'il est vide. */
+const fr = (v: string) => (v.trim() ? { fr: v.trim() } : null)
 
-/** « Gérer les défis » (organisateur) : ajouter, modifier (avec traductions du nom et de la consigne), supprimer. */
+/** « Gérer les défis » (organisateur) : ajouter, modifier, supprimer. */
 export default function ChallengeManager({ eventId, toast }: { eventId: string; toast: (text: string, error?: boolean) => void }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const qc = useQueryClient()
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const [draft, setDraft] = useState<Draft>(empty)
@@ -45,13 +44,11 @@ export default function ChallengeManager({ eventId, toast }: { eventId: string; 
   }
 
   const challenges = list.data?.challenges ?? []
-  const set = (field: 'title' | 'hint', code: string, value: string) => setDraft({ ...draft, [field]: { ...draft[field], [code]: value } })
 
   async function save() {
-    if (!draft.title.fr?.trim()) return toast(t('needTitle'), true)
+    if (!draft.title.trim()) return toast(t('needTitle'), true)
     const payload = {
-      title: clean(draft.title), hint: { fr: 'Libre', ...clean(draft.hint) },
-      tip: draft.tip.trim() ? { fr: draft.tip.trim() } : null, culture: draft.culture.trim() ? { fr: draft.culture.trim() } : null, kind: draft.kind,
+      title: fr(draft.title), hint: fr(draft.hint) ?? { fr: 'Libre' }, tip: fr(draft.tip), culture: fr(draft.culture), kind: draft.kind,
     }
     const { error } = editing === 'new'
       ? await supabase.from('challenges').insert({ ...payload, event_id: eventId, position: (challenges.at(-1)?.position ?? 0) + 1 })
@@ -90,23 +87,14 @@ export default function ChallengeManager({ eventId, toast }: { eventId: string; 
 
   const form = (
     <div className="stack edit">
-      <label className="f"><span>{t('fChallengeTitle')}</span><input type="text" value={draft.title.fr ?? ''} onChange={(e) => set('title', 'fr', e.target.value)} /></label>
-      <label className="f"><span>{t('fHint')}</span><input type="text" value={draft.hint.fr ?? ''} onChange={(e) => set('hint', 'fr', e.target.value)} /></label>
+      <label className="f"><span>{t('fChallengeTitle')}</span><input type="text" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
+      <label className="f"><span>{t('fHint')}</span><input type="text" value={draft.hint} onChange={(e) => setDraft({ ...draft, hint: e.target.value })} /></label>
       <label className="f"><span>{t('fTip')}</span><input type="text" value={draft.tip} onChange={(e) => setDraft({ ...draft, tip: e.target.value })} /></label>
       <label className="f"><span>{t('fCulture')}</span><input type="text" value={draft.culture} onChange={(e) => setDraft({ ...draft, culture: e.target.value })} /></label>
       <label className="f"><span>{t('fType')}</span>
         <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Challenge['kind'] })}>
           <option value="photo">{t('tPhoto')}</option><option value="video">{t('tVideo')}</option><option value="both">{t('tBoth')}</option>
         </select></label>
-      <details>
-        <summary>{t('translations')}</summary>
-        {TRANSLATED.map(([code, label]) => (
-          <div key={code} className="filters">
-            <label className="f"><span>{label} · {t('fChallengeTitle')}</span><input type="text" value={draft.title[code] ?? ''} onChange={(e) => set('title', code, e.target.value)} /></label>
-            <label className="f"><span>{label} · {t('fHint')}</span><input type="text" value={draft.hint[code] ?? ''} onChange={(e) => set('hint', code, e.target.value)} /></label>
-          </div>
-        ))}
-      </details>
       <div className="row">
         <button type="button" className="btn small" onClick={() => void save()}>{editing === 'new' ? t('addDefi') : t('save')}</button>
         <button type="button" className="btn small ghost" onClick={() => setEditing(null)}>{t('cancel')}</button>
@@ -141,8 +129,8 @@ export default function ChallengeManager({ eventId, toast }: { eventId: string; 
           return (
             <li key={c.id}>
               <div className="t">
-                <b>{localized(c.title, lang)}</b>
-                <small>{localized(c.hint, lang)} · {t(c.kind === 'photo' ? 'tPhoto' : c.kind === 'video' ? 'tVideo' : 'tBoth')} · {t('envoisCount', { n })}</small>
+                <b>{localized(c.title)}</b>
+                <small>{localized(c.hint)} · {t(c.kind === 'photo' ? 'tPhoto' : c.kind === 'video' ? 'tVideo' : 'tBoth')} · {t('envoisCount', { n })}</small>
               </div>
               {askDelete === c.id ? (
                 <div className="row err">
