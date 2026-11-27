@@ -42,13 +42,14 @@ export default function EventForm({ eventId, toast }: { eventId: string; toast: 
   async function save() {
     if (!form) return
     setBusy(true)
-    const { error } = await supabase.from('events').update({
+    const { data, error } = await supabase.from('events').update({
       name: form.name.trim(), date_label: form.date_label?.trim() || null, place: form.place?.trim() || null,
       ends_at: form.ends_at, message: form.message?.trim() || null, prizes: form.prizes?.trim() || null,
       rules: form.rules.trim(), status: form.status, public_vote: form.public_vote, poster_path: form.poster_path,
-    }).eq('id', eventId)
+    }).eq('id', eventId).select('id')
     setBusy(false)
-    if (error) return toast(t('modFailed'), true)
+    // Sans droit d'organisateur, la RLS ne renvoie pas d'erreur mais ne modifie aucune ligne : on le signale.
+    if (error || !data?.length) return toast(t('modFailed'), true)
     await qc.invalidateQueries({ queryKey: ['event', eventId] })
     toast(t('published'))
   }
