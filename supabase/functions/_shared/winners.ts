@@ -44,9 +44,29 @@ export function buildMessage(displayName: string, a: Award): string {
   const items: string[] = []
   if (a.rank) items.push(a.rank === 1 ? 'la 1re place du concours' : `la ${a.rank}e place du concours`)
   if (a.publicPrize) items.push('le Prix du public')
-  if (a.challenges.length === 1) items.push(`le prix du défi « ${short(a.challenges[0], 30)} »`)
-  else if (a.challenges.length > 1) items.push(`les prix des défis ${join(a.challenges.map((c) => `« ${short(c, 30)} »`))}`)
-  return `Capture et Gagne : bravo ${firstName(displayName)} ! Tu remportes ${join(items)}. Passe voir l'équipe Ambyans pour récupérer ton lot.`
+  if (a.challenges.length === 1) items.push(`le prix du défi "${short(a.challenges[0], 30)}"`)
+  else if (a.challenges.length > 1) items.push(`les prix des défis ${join(a.challenges.map((c) => `"${short(c, 30)}"`))}`)
+  return toGsm(`Capture et Gagne : bravo ${firstName(displayName)} ! Tu remportes ${join(items)}. Récupère ton lot auprès de l'équipe Ambyans.`)
+}
+
+// Alphabet SMS standard (GSM 03.38). Un seul caractère hors de cet alphabet (« », …, ê, ç…) fait passer tout le message
+// en Unicode : 70 caractères par SMS au lieu de 160, donc 2 à 3 fois plus de crédits Brevo.
+const GSM = new Set('@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà')
+const SWAP: Record<string, string> = { '«': '"', '»': '"', '“': '"', '”': '"', '‘': "'", '’': "'", '…': '...', '–': '-', '—': '-', '\u00a0': ' ', '\u202f': ' ' }
+
+/** Remplace les caractères hors alphabet SMS standard (guillemets typographiques, accents comme ê ou ç…) par leur équivalent simple. */
+export function toGsm(text: string): string {
+  return [...text].map((c) => {
+    if (GSM.has(c)) return c
+    if (SWAP[c]) return SWAP[c]
+    const plain = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    return [...plain].every((p) => GSM.has(p)) ? plain : '?'
+  }).join('')
+}
+
+/** Nombre de SMS facturés pour un texte en alphabet standard : 160 caractères, puis 153 par SMS au-delà. */
+export function smsSegments(text: string): number {
+  return text.length <= 160 ? 1 : Math.ceil(text.length / 153)
 }
 
 /** Numéro d'affichage masqué (06 ** ** ** 81) à partir du format Auth (33685821481). */

@@ -6,13 +6,13 @@ Tout le parcours repose sur le code reçu par SMS (Supabase Auth → fonction `s
 
 | Quand | À faire | Où |
 | --- | --- | --- |
-| 14 jours avant | Recharger les crédits Brevo : prévoir **300 SMS pour 200 personnes** (inscription, renvois, gagnants) | Brevo → Transactional → SMS |
+| 14 jours avant | Recharger les crédits Brevo : prévoir **300 SMS pour 200 personnes** (inscription, renvois, gagnants), soit **environ 1 350 crédits** (4,5 crédits par SMS vers la France) | Brevo → Transactional → SMS |
 | 7 jours avant | Vérifier la limite d'envois par heure à **300 ou plus** | Supabase → Authentication → Rate Limits |
 | 7 jours avant | Vérifier que la restriction d'adresses IP est **désactivée** | Brevo → Sécurité → Authorised IPs |
 | La veille | S'inscrire avec un vrai numéro sur l'événement de test : SMS reçu en moins de 30 s | `/e/<id de l'événement de test>` |
 | Le jour même | Regarder « SMS de connexion » (crédits restants) dans l'espace organisation, onglet Outils | `/organisation/<id>` |
 
-Un rappel : le solde passe en rouge sous 50 crédits et en orange sous 300.
+Un rappel : l'onglet Outils affiche le nombre de SMS restants (crédits ÷ 4,5) ; il passe en rouge sous 50 SMS et en orange sous 300.
 
 ## 2. Pendant l'événement : diagnostic en 2 minutes
 

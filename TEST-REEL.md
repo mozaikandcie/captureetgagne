@@ -18,7 +18,7 @@ Adresse du QR code : `https://captureetgagne.vercel.app/e/22222222-2222-2222-222
 
 ## 2. Avant le test (vendredi 27 novembre)
 
-- [ ] Crédits Brevo : **au moins 150 SMS** (30 inscriptions, renvois, 5 à 8 SMS aux gagnants). Vérifier dans l'espace organisation, onglet Outils, bloc « SMS de connexion ».
+- [ ] Crédits Brevo : **au moins 100 SMS, soit 450 crédits** : 20 inscriptions, reconnexions, renvois, 5 à 8 SMS aux gagnants (4,5 crédits par SMS). Vérifier dans l'espace organisation, onglet Outils, bloc « SMS de connexion ».
 - [ ] Limite d'envois par heure à **300** (Supabase → Authentication → Rate Limits).
 - [ ] Restriction d'adresses IP désactivée dans Brevo.
 - [ ] Un SMS réel reçu en moins de 30 secondes sur votre propre téléphone.
