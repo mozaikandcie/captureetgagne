@@ -102,7 +102,8 @@ export default function ToolsTab({ eventId, isOrganizer, toast }: { eventId: str
   }
 
   async function poster() {
-    if (!qr || !info.data) return
+    // Jamais d'échec silencieux : sans QR ou sans les infos de l'événement, on le dit.
+    if (!qr || !info.data) return toast(t('exportFailed'), true)
     try {
       const sub = [info.data.event.date_label, info.data.event.place].filter(Boolean).join(' · ')
       download(await buildQrPoster({ qrDataUrl: qr, name: info.data.event.name, subtitle: sub }), 'affichette-qr-capture-et-gagne.png')
